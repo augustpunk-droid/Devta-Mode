@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devta Mode — Find Your Mythological Archetype | Nirvaan</title>
+<meta property="og:title" content="Devta Mode — Which devta are you?">
+<meta property="og:description" content="12 questions. Ancient archetypes. Find your mythological self. A Nirvaan experience.">
+<meta name="theme-color" content="#7F77DD">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%;background:#FAF9F6;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#1a1a1a}
+  .wrap{max-width:520px;margin:0 auto;padding:2rem 1.25rem 4rem}
+  .logo{font-size:12px;letter-spacing:0.15em;color:#7F77DD;font-weight:600;text-transform:uppercase;margin-bottom:2.5rem;text-align:center}
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* Progress */
+  .q-progress{display:flex;gap:4px;margin-bottom:2rem}
+  .q-dot{height:3px;flex:1;background:#E5E3DC;border-radius:2px;transition:background 0.3s}
+  .q-dot.done{background:#7F77DD}
+  .q-dot.current{background:#AFA9EC}
+
+  /* Question */
+  .q-counter{font-size:11px;color:#888;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.75rem}
+  .q-text{font-size:20px;font-weight:500;color:#1a1a1a;line-height:1.5;margin-bottom:1.75rem}
+
+  /* Options */
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+  @media(max-width:420px){.options{grid-template-columns:1fr}}
+  .opt{background:#fff;border:1px solid #E0DDD5;border-radius:12px;padding:14px 16px;cursor:pointer;font-size:13px;color:#1a1a1a;line-height:1.5;text-align:left;transition:border-color 0.2s,background 0.2s;width:100%}
+  .opt:hover{background:#F5F3EE;border-color:#7F77DD}
+  .opt.selected{border-color:#7F77DD;background:#EEEDFE;color:#3C3489}
+  .opt-icon{font-size:20px;display:block;margin-bottom:6px}
+
+  /* Nav */
+  .nav-row{display:flex;justify-content:space-between;align-items:center}
+  .btn-back{background:transparent;border:none;font-size:13px;color:#888;cursor:pointer;padding:8px 0}
+  .btn-next{background:transparent;border:1px solid #D0CEC8;border-radius:8px;padding:10px 24px;font-size:13px;color:#1a1a1a;cursor:pointer;transition:background 0.2s}
+  .btn-next:hover:not(:disabled){background:#F0EEE8}
+  .btn-next:disabled{opacity:0.35;cursor:default}
+
+  /* Primary button */
+  .btn-primary{background:#7F77DD;border:none;border-radius:10px;padding:14px 28px;font-size:15px;font-weight:500;color:#fff;cursor:pointer;width:100%;margin-top:1rem;transition:background 0.2s}
+  .btn-primary:hover{background:#534AB7}
+  .btn-secondary{background:transparent;border:1px solid #D0CEC8;border-radius:10px;padding:12px 28px;font-size:14px;color:#1a1a1a;cursor:pointer;width:100%;margin-top:0.75rem;transition:background 0.2s}
+  .btn-secondary:hover{background:#F0EEE8}
+
+  /* Intro */
+  .intro-hero{text-align:center;margin-bottom:2.5rem}
+  .intro-title{font-size:32px;font-weight:600;color:#1a1a1a;margin-bottom:0.5rem;letter-spacing:-0.5px}
+  .intro-sub{font-size:15px;color:#666;line-height:1.6;max-width:360px;margin:0 auto}
+  .intro-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:2rem}
+  .stat-box{background:#fff;border:1px solid #E5E3DC;border-radius:10px;padding:14px 8px;text-align:center}
+  .stat-icon{font-size:22px;margin-bottom:5px}
+  .stat-label{font-size:11px;color:#888}
+
+  /* Loading */
+  .loading-wrap{text-align:center;padding:5rem 0}
+  .loading-icon{font-size:40px;margin-bottom:1.5rem;animation:pulse 1.5s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .loading-text{font-size:15px;color:#666}
+
+  /* Result */
+  .result-label{font-size:11px;font-weight:600;color:#7F77DD;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:1rem;text-align:center}
+  .result-card{background:#fff;border:1px solid #E5E3DC;border-radius:16px;padding:2rem 1.5rem;margin-bottom:1rem}
+  .archetype-symbol{font-size:52px;text-align:center;margin-bottom:0.75rem}
+  .archetype-name{font-size:28px;font-weight:600;text-align:center;margin-bottom:4px;letter-spacing:-0.5px}
+  .archetype-sub{font-size:13px;color:#888;text-align:center;margin-bottom:1.5rem}
+  .archetype-desc{font-size:14px;color:#333;line-height:1.75;margin-bottom:1.5rem;background:#F8F7F3;border-radius:10px;padding:1rem 1.125rem}
+  .section-label{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.6rem}
+  .divider{border:none;border-top:1px solid #F0EDE6;margin:1.25rem 0}
+
+  /* Traits */
+  .trait-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.25rem}
+  .trait{font-size:12px;padding:4px 12px;border-radius:20px;font-weight:500}
+
+  /* Content pills */
+  .content-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem}
+  @media(max-width:380px){.content-grid{grid-template-columns:1fr 1fr}}
+  .content-pill{background:#F8F7F3;border-radius:10px;padding:10px 12px}
+  .content-type{font-size:10px;color:#888;display:block;margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em}
+  .content-text{font-size:12px;color:#1a1a1a;line-height:1.4}
+
+  /* Compat */
+  .compat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.25rem}
+  .compat-card{background:#F8F7F3;border-radius:10px;padding:12px}
+  .compat-label{font-size:10px;color:#888;margin-bottom:5px;font-weight:500}
+  .compat-name{font-size:13px;font-weight:500;color:#1a1a1a}
+
+  /* Shadow */
+  .shadow-text{font-size:13px;color:#555;line-height:1.65;margin-bottom:1.25rem;font-style:italic}
+
+  /* Mantra */
+  .mantra-box{text-align:center;padding:1.25rem;background:#F8F7F3;border-radius:10px;margin-bottom:1.5rem}
+  .mantra-text{font-size:16px;color:#1a1a1a;line-height:1.6;font-style:italic}
+
+  /* Share */
+  .share-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .share-btn{background:#fff;border:1px solid #E0DDD5;border-radius:10px;padding:12px;font-size:13px;color:#1a1a1a;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background 0.2s;font-weight:500}
+  .share-btn:hover{background:#F5F3EE}
+  .share-btn svg{width:16px;height:16px;flex-shrink:0}
+
+  /* Percentage bar */
+  .score-row{margin-bottom:0.6rem}
+  .score-label{display:flex;justify-content:space-between;font-size:12px;color:#555;margin-bottom:3px}
+  .score-bar-bg{background:#F0EDE6;border-radius:4px;height:6px}
+  .score-bar-fill{background:#7F77DD;border-radius:4px;height:6px;transition:width 0.6s ease}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">Nirvaan</div>
+
+  <!-- INTRO -->
+  <div id="s-intro" class="screen active">
+    <div class="intro-hero">
+      <div style="font-size:48px;margin-bottom:1rem">&#9670;</div>
+      <div class="intro-title">Devta Mode</div>
+      <p class="intro-sub">Every person carries a mythological archetype. 12 questions. Your devta is waiting.</p>
+    </div>
+    <div class="intro-stats">
+      <div class="stat-box"><div class="stat-icon">&#9812;</div><div class="stat-label">8 archetypes</div></div>
+      <div class="stat-box"><div class="stat-icon">&#9789;</div><div class="stat-label">3 minutes</div></div>
+      <div class="stat-box"><div class="stat-icon">&#10022;</div><div class="stat-label">Shareable card</div></div>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">Find my archetype</button>
+    <p style="font-size:12px;color:#999;text-align:center;margin-top:1rem">No login &middot; Free &middot; Share with friends</p>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="s-quiz" class="screen">
+    <div class="q-progress" id="progress-dots"></div>
+    <div class="q-counter" id="q-counter">Question 1 of 12</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="q-options"></div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevQ()" id="btn-back">&#8592; Back</button>
+      <button class="btn-next" onclick="nextQ()" id="btn-next" disabled>Next &#8594;</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="s-loading" class="screen">
+    <div class="loading-wrap">
+      <div class="loading-icon">&#9654;</div>
+      <div class="loading-text" id="loading-text">Reading the cosmic alignment...</div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="s-result" class="screen">
+    <div class="result-label">Your archetype</div>
+    <div class="result-card">
+      <div class="archetype-symbol" id="r-symbol"></div>
+      <div class="archetype-name" id="r-name"></div>
+      <div class="archetype-sub" id="r-sub"></div>
+      <div class="archetype-desc" id="r-desc"></div>
+      <div class="section-label">Your traits</div>
+      <div class="trait-row" id="r-traits"></div>
+      <hr class="divider">
+      <div class="section-label">Your shadow archetype</div>
+      <div class="shadow-text" id="r-shadow"></div>
+      <hr class="divider">
+      <div class="section-label">Curated for you</div>
+      <div class="content-grid" id="r-content"></div>
+      <hr class="divider">
+      <div class="section-label">Cosmic compatibility</div>
+      <div class="compat-grid" id="r-compat"></div>
+      <hr class="divider">
+      <div class="section-label">Your sacred mantra</div>
+      <div class="mantra-box"><div class="mantra-text" id="r-mantra"></div></div>
+      <div class="section-label">How you compare</div>
+      <div id="r-scores" style="margin-bottom:1.5rem"></div>
+      <div class="share-grid">
+        <button class="share-btn" onclick="shareResult()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+          Share result
+        </button>
+        <button class="share-btn" onclick="copyLink()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          Copy link
+        </button>
+      </div>
+    </div>
+    <button class="btn-secondary" onclick="restartQuiz()">Take it again</button>
+  </div>
+</div>
+
+<script>
+const questions=[
+  {text:"When you face a difficult decision, what guides you first?",options:[
+    {icon:"&#9812;",text:"A code of honour — what is right, regardless of cost",scores:{arjuna:3,rama:2,hanuman:1}},
+    {icon:"&#9789;",text:"Instinct and inner knowing — you feel the answer",scores:{krishna:3,shiva:1,kali:1}},
+    {icon:"&#10022;",text:"Who it affects and what it costs them",scores:{hanuman:3,draupadi:2,saraswati:1}},
+    {icon:"&#9775;",text:"Detachment — step back, see the whole picture",scores:{shiva:3,krishna:2,nachiketa:1}}
+  ]},
+  {text:"Your closest friends would describe you as...",options:[
+    {icon:"&#9728;",text:"The one who shows up, no matter what",scores:{hanuman:3,rama:2,arjuna:1}},
+    {icon:"&#9760;",text:"Unpredictable — but always interesting",scores:{shiva:3,kali:2,krishna:1}},
+    {icon:"&#9733;",text:"The one who sees what others miss",scores:{krishna:3,nachiketa:2,saraswati:1}},
+    {icon:"&#9876;",text:"Relentless — you don't give up",scores:{arjuna:3,draupadi:2,kali:1}}
+  ]},
+  {text:"Which feeling do you know most intimately?",options:[
+    {icon:"&#9825;",text:"The ache of being misunderstood",scores:{draupadi:3,kali:2,nachiketa:1}},
+    {icon:"&#9670;",text:"The pull of something sacred you can't name",scores:{nachiketa:3,shiva:2,saraswati:1}},
+    {icon:"&#9651;",text:"The fire of wanting to be exceptional",scores:{arjuna:3,kali:2,krishna:1}},
+    {icon:"&#9829;",text:"The fullness of being completely devoted",scores:{hanuman:3,rama:2,draupadi:1}}
+  ]},
+  {text:"When the world around you feels chaotic, you...",options:[
+    {icon:"&#9881;",text:"Find the pattern — chaos has a logic",scores:{krishna:3,saraswati:2,nachiketa:1}},
+    {icon:"&#9775;",text:"Go inward — stillness is the answer",scores:{shiva:3,nachiketa:2,hanuman:1}},
+    {icon:"&#9876;",text:"Step up — someone has to hold the ground",scores:{rama:3,arjuna:2,hanuman:2}},
+    {icon:"&#9760;",text:"Burn it down — old structures need to fall",scores:{kali:3,shiva:2,draupadi:1}}
+  ]},
+  {text:"What is your relationship with rules?",options:[
+    {icon:"&#9651;",text:"They exist for a reason — discipline is freedom",scores:{arjuna:3,rama:3,hanuman:1}},
+    {icon:"&#9670;",text:"Some rules are sacred, others are just habits",scores:{krishna:3,nachiketa:2,saraswati:1}},
+    {icon:"&#9825;",text:"I've followed them perfectly and still been wronged",scores:{draupadi:3,kali:2,arjuna:1}},
+    {icon:"&#9728;",text:"Rules are the first thing I question",scores:{shiva:3,kali:2,nachiketa:2}}
+  ]},
+  {text:"Your energy is most alive when you are...",options:[
+    {icon:"&#9881;",text:"Creating something — art, music, words, ideas",scores:{saraswati:3,krishna:2,nachiketa:1}},
+    {icon:"&#9833;",text:"Serving something larger than yourself",scores:{hanuman:3,rama:2,arjuna:1}},
+    {icon:"&#9789;",text:"Dissolving into stillness or music",scores:{shiva:3,saraswati:2,hanuman:1}},
+    {icon:"&#9876;",text:"In the thick of a real challenge",scores:{arjuna:3,kali:2,draupadi:1}}
+  ]},
+  {text:"What is your deepest fear?",options:[
+    {icon:"&#9670;",text:"Being forgotten — not leaving a mark",scores:{arjuna:3,kali:2,draupadi:1}},
+    {icon:"&#9825;",text:"Losing the people you love most",scores:{hanuman:3,rama:2,saraswati:1}},
+    {icon:"&#9881;",text:"Never knowing what is truly real",scores:{nachiketa:3,shiva:2,krishna:1}},
+    {icon:"&#9651;",text:"Being trapped in a life that isn't yours",scores:{shiva:3,kali:2,draupadi:2}}
+  ]},
+  {text:"How do you carry pain?",options:[
+    {icon:"&#9728;",text:"Turn it into fuel — pain sharpens you",scores:{arjuna:3,kali:2,draupadi:2}},
+    {icon:"&#9775;",text:"Offer it up — surrender is its own strength",scores:{hanuman:3,rama:2,shiva:1}},
+    {icon:"&#9760;",text:"Let it transform you — you emerge different",scores:{kali:3,shiva:3,nachiketa:1}},
+    {icon:"&#9833;",text:"Find meaning in it — pain has a purpose",scores:{draupadi:3,nachiketa:2,saraswati:1}}
+  ]},
+  {text:"The aesthetic that speaks to your soul...",options:[
+    {icon:"&#9881;",text:"Ancient geometry — yantras, temple carvings, sacred math",scores:{saraswati:3,nachiketa:2,shiva:1}},
+    {icon:"&#9651;",text:"Raw power — weapons, storms, fire, the untamed",scores:{kali:3,arjuna:2,shiva:2}},
+    {icon:"&#9829;",text:"Earthy devotion — clay, diya, marigold, incense",scores:{hanuman:3,rama:2,saraswati:1}},
+    {icon:"&#9670;",text:"Cosmic playfulness — flute, peacock, the dance",scores:{krishna:3,saraswati:2,shiva:1}}
+  ]},
+  {text:"In a group, you are naturally...",options:[
+    {icon:"&#9876;",text:"The one who acts when others hesitate",scores:{arjuna:3,rama:2,kali:1}},
+    {icon:"&#9789;",text:"The one who watches, then says the thing that changes everything",scores:{krishna:3,nachiketa:2,saraswati:1}},
+    {icon:"&#9728;",text:"The one people come to when it matters most",scores:{hanuman:3,draupadi:2,rama:1}},
+    {icon:"&#9775;",text:"The one who doesn't need the group at all",scores:{shiva:3,nachiketa:2,kali:1}}
+  ]},
+  {text:"What is your relationship with devotion?",options:[
+    {icon:"&#9829;",text:"Total — I give everything when I commit",scores:{hanuman:3,arjuna:2,draupadi:1}},
+    {icon:"&#9670;",text:"Devotion through questioning — I honour by asking",scores:{nachiketa:3,krishna:2,saraswati:1}},
+    {icon:"&#9881;",text:"Devotion through creation — making things is my prayer",scores:{saraswati:3,krishna:2,shiva:1}},
+    {icon:"&#9760;",text:"Fierce and unconditional — love that burns away what's false",scores:{kali:3,draupadi:2,shiva:1}}
+  ]},
+  {text:"What do you believe about destiny?",options:[
+    {icon:"&#9651;",text:"Dharma is real — there is a path and you must walk it",scores:{rama:3,arjuna:2,hanuman:1}},
+    {icon:"&#9789;",text:"Destiny is a game — play it with grace and intelligence",scores:{krishna:3,saraswati:2,nachiketa:1}},
+    {icon:"&#9775;",text:"Destiny dissolves when you dissolve the self that holds it",scores:{shiva:3,nachiketa:2,kali:1}},
+    {icon:"&#9760;",text:"I make my own path — destiny is what I claim",scores:{kali:3,draupadi:2,arjuna:1}}
+  ]}
+];
+
+const archetypes={
+  arjuna:{name:"Arjuna",sub:"The Warrior · Mahābhārata",symbol:"&#9876;",desc:"You are driven by excellence, purpose, and the need to master your craft. You feel the weight of dharma deeply — the call to act rightly even when it costs you everything. Your greatest power is focus. Your greatest struggle is paralysis at the moment of truth.",traits:[{t:"Mastery",c:"#EEEDFE",tc:"#3C3489"},{t:"Discipline",c:"#EEEDFE",tc:"#3C3489"},{t:"Duty",c:"#E1F5EE",tc:"#085041"},{t:"Courage",c:"#E1F5EE",tc:"#085041"},{t:"Perfectionism",c:"#FAEEDA",tc:"#633806"}],shadow:"Your shadow is Karna — the warrior who was wronged, who carries brilliance laced with bitterness. When you feel unseen, notice this.",content:[{type:"Music",text:"Raga Bhairav — the warrior's dawn"},{type:"Story",text:"Arjuna's Vishada — the paralysis before the war"},{type:"Practice",text:"Surya Namaskar at dawn as moving meditation"}],compat:[{label:"Deepest resonance",name:"Hanuman — loyal fire"},{label:"Sacred tension",name:"Karna — the rival mirror"}],mantra:"Na twam shochitum arhasi — do not grieve. Act."},
+  krishna:{name:"Krishna",sub:"The Strategist · Mahābhārata & Bhāgavata",symbol:"&#9670;",desc:"You see the whole board when others see only their square. Playful on the surface, devastatingly perceptive underneath. You operate through insight, indirection, and a deep understanding of human nature. Your challenge is that you can become too detached — watching the play without entering it.",traits:[{t:"Wisdom",c:"#EEEDFE",tc:"#3C3489"},{t:"Playfulness",c:"#FAEEDA",tc:"#633806"},{t:"Strategy",c:"#EEEDFE",tc:"#3C3489"},{t:"Charm",c:"#FBEAF0",tc:"#72243E"},{t:"Detachment",c:"#E1F5EE",tc:"#085041"}],shadow:"Your shadow is Duryodhana — the strategist who uses intelligence to serve ego. When you manipulate instead of illuminate, notice this.",content:[{type:"Music",text:"Yaman Kalyan — the raga of dusk wisdom"},{type:"Story",text:"Bhagavad Gita Ch. 2 — the teaching begins"},{type:"Practice",text:"Witness meditation — observe without judgement"}],compat:[{label:"Deepest resonance",name:"Arjuna — who needs your clarity"},{label:"Sacred tension",name:"Shiva — the other cosmic pole"}],mantra:"Yogastha kuru karmani — established in yoga, act."},
+  shiva:{name:"Shiva",sub:"The Transformer · Shaiva tradition",symbol:"&#9775;",desc:"You are a destroyer of false structures — in the world and in yourself. You need silence the way others need air. You are drawn to what is raw, real, and stripped of pretence. You can be fierce, ascetic, and deeply tender — sometimes in the same breath. Your challenge is staying in the world.",traits:[{t:"Transformation",c:"#EEEDFE",tc:"#3C3489"},{t:"Stillness",c:"#E1F5EE",tc:"#085041"},{t:"Fierceness",c:"#FAECE7",tc:"#712B13"},{t:"Paradox",c:"#FAEEDA",tc:"#633806"},{t:"Solitude",c:"#F1EFE8",tc:"#444441"}],shadow:"Your shadow is Rudra — the storm without direction. Destruction without creation. When you withdraw from everything, notice this.",content:[{type:"Music",text:"Raga Bhupali — the mountain raga"},{type:"Story",text:"Shiva and Sati — love that breaks all form"},{type:"Practice",text:"Vipassana — 10 days of profound silence"}],compat:[{label:"Deepest resonance",name:"Parvati — the one who reaches you"},{label:"Sacred tension",name:"Vishnu — preserver to your destroyer"}],mantra:"Shivoham — I am Shiva. I am that."},
+  hanuman:{name:"Hanuman",sub:"The Devoted · Ramayana",symbol:"&#9829;",desc:"You are the one people call when everything is on the line. Loyalty is your religion. You have an extraordinary capacity to subordinate ego to purpose — and this is both your superpower and your sacrifice. Your devotion can move mountains. Your challenge is knowing your own worth apart from what you do for others.",traits:[{t:"Devotion",c:"#FAECE7",tc:"#712B13"},{t:"Strength",c:"#E1F5EE",tc:"#085041"},{t:"Humility",c:"#EEEDFE",tc:"#3C3489"},{t:"Service",c:"#E1F5EE",tc:"#085041"},{t:"Courage",c:"#FAEEDA",tc:"#633806"}],shadow:"Your shadow is self-erasure — you can forget you are also worthy of receiving. When you give until empty, notice this.",content:[{type:"Music",text:"Hanuman Chalisa — 40 verses of strength"},{type:"Story",text:"The burning of Lanka — strength in surrender"},{type:"Practice",text:"Seva — one act of anonymous service weekly"}],compat:[{label:"Deepest resonance",name:"Rama — the one you serve completely"},{label:"Sacred tension",name:"Arjuna — ego strength vs surrender strength"}],mantra:"Manojavam maruta tulya vegam — swift as mind, fleet as wind."},
+  kali:{name:"Kali",sub:"The Liberator · Shakta tradition",symbol:"&#9760;",desc:"You cut through illusion with frightening clarity. You refuse to pretend. When others dress up pain as something acceptable, you name what it actually is. Your love is fierce and unconditional — but it can look like destruction to those who aren't ready. Your gift is liberation. Your challenge is knowing when to sheathe the sword.",traits:[{t:"Ferocity",c:"#FAECE7",tc:"#712B13"},{t:"Clarity",c:"#EEEDFE",tc:"#3C3489"},{t:"Freedom",c:"#E1F5EE",tc:"#085041"},{t:"Intensity",c:"#FBEAF0",tc:"#72243E"},{t:"Truth",c:"#FAEEDA",tc:"#633806"}],shadow:"Your shadow is destruction as habit — when you tear down because you can, not because it's needed. Notice when anger becomes armour.",content:[{type:"Music",text:"Devi Stotram — hymns to the fierce mother"},{type:"Story",text:"Kali and the battlefield — why she dances on Shiva"},{type:"Practice",text:"Tapas — chosen discomfort that burns what's false"}],compat:[{label:"Deepest resonance",name:"Shiva — the only one who doesn't flinch"},{label:"Sacred tension",name:"Saraswati — fierce knowing vs refined creation"}],mantra:"Om Krim Kalikayai Namaha — I bow to the one who liberates."},
+  draupadi:{name:"Draupadi",sub:"The Witness · Mahābhārata",symbol:"&#9825;",desc:"You have lived through fire — literally and symbolically — and emerged not broken but clarified. You carry an intimate knowledge of injustice and what it demands from you. Your strength is not warrior strength but witness strength: the capacity to hold your dignity when everything says you shouldn't. You are still becoming what you are.",traits:[{t:"Resilience",c:"#FAECE7",tc:"#712B13"},{t:"Dignity",c:"#EEEDFE",tc:"#3C3489"},{t:"Fire",c:"#FAEEDA",tc:"#633806"},{t:"Justice",c:"#E1F5EE",tc:"#085041"},{t:"Complexity",c:"#FBEAF0",tc:"#72243E"}],shadow:"Your shadow is the endless grievance — when you hold on to the wound as identity. The fire that forged you can also burn you. Notice this.",content:[{type:"Music",text:"Mishra Kafi — raga of longing and resilience"},{type:"Story",text:"Draupadi's vastra haran — the moment that started a war"},{type:"Practice",text:"Journaling the unsaid — write what you've never spoken"}],compat:[{label:"Deepest resonance",name:"Krishna — the friend who never abandons"},{label:"Sacred tension",name:"Karna — mirror of injustice received and given"}],mantra:"Aham brahmasmi — I am the infinite. No one can diminish this."},
+  saraswati:{name:"Saraswati",sub:"The Creator · Vedic tradition",symbol:"&#9881;",desc:"You live in the world of ideas, beauty, and the making of things. Knowledge isn't just information for you — it is a sacred act. When you create, you are not making art, you are performing devotion. Your challenge is staying grounded in the messy, material world when the world of ideas is so much more alive.",traits:[{t:"Creativity",c:"#EEEDFE",tc:"#3C3489"},{t:"Knowledge",c:"#E1F5EE",tc:"#085041"},{t:"Refinement",c:"#FBEAF0",tc:"#72243E"},{t:"Vision",c:"#FAEEDA",tc:"#633806"},{t:"Depth",c:"#F1EFE8",tc:"#444441"}],shadow:"Your shadow is the paralysis of perfectionism — the creation that never leaves the mind. Notice when you are hiding behind beauty.",content:[{type:"Music",text:"Raga Yaman — the raga of pure aesthetics"},{type:"Story",text:"Saraswati and cosmic sound — how creation began"},{type:"Practice",text:"Morning pages — 3 pages before the world speaks"}],compat:[{label:"Deepest resonance",name:"Brahma — creation needs dreamer and maker"},{label:"Sacred tension",name:"Kali — refined creation vs raw destruction"}],mantra:"Ya devi sarva bhuteshu — the goddess who lives in all beings."},
+  nachiketa:{name:"Nachiketa",sub:"The Seeker · Katha Upanishad",symbol:"&#9733;",desc:"You are the one who walks into the house of death and asks the real questions. Not morbidly — but because you cannot live comfortably with surface answers. You have an extraordinary appetite for what is actually true. Your challenge is that the hunger for ultimate meaning can make the ordinary world feel unbearable.",traits:[{t:"Curiosity",c:"#EEEDFE",tc:"#3C3489"},{t:"Courage",c:"#E1F5EE",tc:"#085041"},{t:"Depth",c:"#FAEEDA",tc:"#633806"},{t:"Honesty",c:"#FBEAF0",tc:"#72243E"},{t:"Restlessness",c:"#F1EFE8",tc:"#444441"}],shadow:"Your shadow is the eternal student who never commits — seeking because arrival would mean the journey ends. Notice when curiosity becomes avoidance.",content:[{type:"Music",text:"Raga Bhairavi — longing for truth"},{type:"Story",text:"Nachiketa at Yama's door — three nights, three boons"},{type:"Practice",text:"Inquiry meditation — ask 'who am I' until silence answers"}],compat:[{label:"Deepest resonance",name:"Shiva — who has already dissolved the question"},{label:"Sacred tension",name:"Krishna — playful wisdom vs earnest seeking"}],mantra:"Neti neti — not this, not this. Until only truth remains."}
+};
+
+let current=0,answers=[],selected=null,finalScores={},currentArchetype=null;
+
+function renderDots(){
+  const c=document.getElementById('progress-dots');
+  c.innerHTML='';
+  for(let i=0;i<questions.length;i++){
+    const d=document.createElement('div');
+    d.className='q-dot'+(i<current?' done':i===current?' current':'');
+    c.appendChild(d);
+  }
+}
+
+function renderQuestion(){
+  const q=questions[current];
+  document.getElementById('q-counter').textContent='Question '+(current+1)+' of '+questions.length;
+  document.getElementById('q-text').textContent=q.text;
+  const opts=document.getElementById('q-options');
+  opts.innerHTML='';
+  q.options.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'+(answers[current]===i?' selected':'');
+    b.innerHTML='<span class="opt-icon">'+o.icon+'</span>'+o.text;
+    b.onclick=()=>selectOpt(i);
+    opts.appendChild(b);
+  });
+  selected=answers[current]!==undefined?answers[current]:null;
+  document.getElementById('btn-next').disabled=selected===null;
+  document.getElementById('btn-back').style.visibility=current===0?'hidden':'visible';
+  renderDots();
+}
+
+function selectOpt(i){
+  selected=i;answers[current]=i;
+  document.querySelectorAll('.opt').forEach((o,j)=>o.classList.toggle('selected',j===i));
+  document.getElementById('btn-next').disabled=false;
+}
+
+function nextQ(){
+  if(selected===null)return;
+  if(current<questions.length-1){current++;renderQuestion();}
+  else showLoading();
+}
+
+function prevQ(){if(current>0){current--;renderQuestion();}}
+
+function startQuiz(){
+  current=0;answers=[];selected=null;finalScores={};currentArchetype=null;
+  show('s-quiz');renderQuestion();
+}
+
+function restartQuiz(){show('s-intro');}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showLoading(){
+  show('s-loading');
+  const msgs=["Reading the cosmic alignment...","Consulting the Mahābhārata...","The devtas are deliberating...","Your archetype is surfacing..."];
+  let i=0;
+  const t=setInterval(()=>{
+    i++;
+    if(i<msgs.length)document.getElementById('loading-text').textContent=msgs[i];
+    else{clearInterval(t);computeAndShow();}
+  },750);
+}
+
+function computeAndShow(){
+  const scores={arjuna:0,krishna:0,shiva:0,hanuman:0,kali:0,draupadi:0,saraswati:0,nachiketa:0};
+  answers.forEach((a,qi)=>{
+    const s=questions[qi].options[a].scores;
+    Object.entries(s).forEach(([k,v])=>scores[k]=(scores[k]||0)+v);
+  });
+  finalScores=scores;
+  const top=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+  currentArchetype=archetypes[top];
+  renderResult(top);
+}
+
+function renderResult(key){
+  const a=currentArchetype;
+  document.getElementById('r-symbol').innerHTML=a.symbol;
+  document.getElementById('r-name').textContent=a.name;
+  document.getElementById('r-sub').textContent=a.sub;
+  document.getElementById('r-desc').textContent=a.desc;
+  document.getElementById('r-traits').innerHTML=a.traits.map(t=>`<span class="trait" style="background:${t.c};color:${t.tc}">${t.t}</span>`).join('');
+  document.getElementById('r-shadow').textContent=a.shadow;
+  document.getElementById('r-content').innerHTML=a.content.map(c=>`<div class="content-pill"><span class="content-type">${c.type}</span><span class="content-text">${c.text}</span></div>`).join('');
+  document.getElementById('r-compat').innerHTML=a.compat.map(c=>`<div class="compat-card"><div class="compat-label">${c.label}</div><div class="compat-name">${c.name}</div></div>`).join('');
+  document.getElementById('r-mantra').textContent=a.mantra;
+  const maxScore=Math.max(...Object.values(finalScores));
+  const names={arjuna:'Arjuna',krishna:'Krishna',shiva:'Shiva',hanuman:'Hanuman',kali:'Kali',draupadi:'Draupadi',saraswati:'Saraswati',nachiketa:'Nachiketa'};
+  const sorted=Object.entries(finalScores).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('r-scores').innerHTML=sorted.map(([k,v])=>{
+    const pct=Math.round((v/maxScore)*100);
+    const isTop=k===Object.entries(finalScores).sort((a,b)=>b[1]-a[1])[0][0];
+    return`<div class="score-row"><div class="score-label"><span style="font-weight:${isTop?'600':'400'}">${names[k]}</span><span>${pct}%</span></div><div class="score-bar-bg"><div class="score-bar-fill" style="width:${pct}%;background:${isTop?'#7F77DD':'#C5C3E8'}"></div></div></div>`;
+  }).join('');
+  show('s-result');
+}
+
+function shareResult(){
+  const a=currentArchetype;
+  const text=`I took the Devta Mode quiz by Nirvaan and I'm ${a.name} — ${a.sub}.\n\n"${a.mantra}"\n\nFind your mythological archetype:`;
+  if(navigator.share){
+    navigator.share({title:'My Devta Mode result — '+a.name,text:text,url:window.location.href}).catch(()=>{});
+  } else {
+    copyToClipboard(text+'\n'+window.location.href);
+    alert('Result copied to clipboard!');
+  }
+}
+
+function copyLink(){
+  copyToClipboard(window.location.href);
+  const btn=event.target.closest('button');
+  const orig=btn.innerHTML;
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M20 6L9 17l-5-5"/></svg> Copied!';
+  setTimeout(()=>btn.innerHTML=orig,2000);
+}
+
+function copyToClipboard(text){
+  if(navigator.clipboard){navigator.clipboard.writeText(text);}
+  else{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);}
+}
+</script>
+</body>
+</html>
